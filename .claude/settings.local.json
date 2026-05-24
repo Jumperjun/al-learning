@@ -1,0 +1,88 @@
+{
+  "model": "claude-sonnet-4-6",
+
+  "mcpServers": {
+    "jira": {
+      "command": "python",
+      "args": ["D:\\郡郡學程式\\side-project\\al-learning\\02_Jira_MCP\\server.py"],
+      "env": {
+        "PYTHONPATH": "D:\\郡郡學程式\\side-project\\al-learning\\02_Jira_MCP"
+      }
+    }
+  },
+
+  "permissions": {
+    "allow": [
+      "Read",
+      "Bash(python --version)",
+      "Bash(python -m pip*)",
+      "Bash(pip list*)",
+      "Bash(pip show*)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git branch*)"
+    ],
+    "deny": [
+      "Bash(rm -rf*)",
+      "Bash(git push --force*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean -f*)"
+    ]
+  },
+
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/log_tool_use.py"
+          }
+        ]
+      }
+    ],
+
+    "PreToolUse": [
+      {
+        "matcher": "mcp__jira__create_issue",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/log_jira_write.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__jira__update_issue",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/log_jira_write.py"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__jira__add_comment",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/log_jira_write.py"
+          }
+        ]
+      }
+    ],
+
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/log_session_end.py"
+          }
+        ]
+      }
+    ]
+  }
+}
