@@ -86,6 +86,18 @@ from pathlib import Path
 from dataclasses import dataclass, asdict
 from typing import Any
 
+def serialize_content(content) -> list:
+    """把 response.content（Python 物件）轉成可 JSON 序列化的格式"""
+    result = []
+    for block in content:
+        if hasattr(block, "model_dump"):
+            result.append(block.model_dump())   # Pydantic v2 SDK
+        elif hasattr(block, "dict"):
+            result.append(block.dict())         # Pydantic v1 SDK
+        else:
+            result.append(block)
+    return result
+
 @dataclass
 class AgentState:
     task: str
@@ -95,8 +107,15 @@ class AgentState:
     result: str = ""
 
     def save(self, path: str):
+        # messages 裡的 assistant content 是 Python 物件，需先序列化
+        serializable = []
+        for msg in self.messages:
+            if msg["role"] == "assistant" and not isinstance(msg["content"], list):
+                serializable.append({"role": "assistant", "content": serialize_content(msg["content"])})
+            else:
+                serializable.append(msg)
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(asdict(self), f, ensure_ascii=False, indent=2)
+            json.dump({**asdict(self), "messages": serializable}, f, ensure_ascii=False, indent=2)
 
     @classmethod
     def load(cls, path: str) -> "AgentState":

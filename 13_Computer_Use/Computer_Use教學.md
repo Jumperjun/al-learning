@@ -23,17 +23,29 @@ Computer Use 讓 Claude 能看螢幕截圖，然後控制滑鼠和鍵盤，
 
 Computer Use 需要同時使用三個工具：
 
+### 工具型別版本說明
+
+| 工具 | 舊版（2025-01） | 新版（2025-11，推薦）|
+|------|---------------|-------------------|
+| computer | `computer_20250124` | `computer_20251124` |
+| text_editor | `text_editor_20250429` | `text_editor_20250728` |
+| bash | `bash_20250124` | `bash_20250124`（不變）|
+| **beta header** | `computer-use-2025-01-24` | `computer-use-2025-11-24` |
+
+> 新版（`computer_20251124`）支援 claude-opus-4-7、claude-sonnet-4-6 等較新模型。
+
 ```python
+# 新版（推薦）
 tools = [
     {
-        "type": "computer_20250124",
+        "type": "computer_20251124",   # 更新為 2025-11 版
         "name": "computer",
         "display_width_px": 1920,
         "display_height_px": 1080,
         "display_number": 1       # Linux 上的 display
     },
     {
-        "type": "text_editor_20250429",
+        "type": "text_editor_20250728",   # 更新為 2025-07 版
         "name": "str_replace_based_edit_tool"
     },
     {
@@ -98,18 +110,32 @@ def execute_action(action: dict):
     elif action_type == "mouse_move":
         x, y = action["coordinate"]
         pyautogui.moveTo(x, y)
+    
+    elif action_type == "middle_click":          # 新版新增
+        x, y = action["coordinate"]
+        pyautogui.middleClick(x, y)
+    
+    elif action_type == "left_click_drag":       # 新版新增：拖曳
+        start = action["startCoordinate"]
+        end = action["coordinate"]
+        pyautogui.drag(end[0] - start[0], end[1] - start[1],
+                       duration=0.3, button="left")
+    
+    elif action_type == "cursor_position":       # 新版新增：回傳目前游標位置
+        pos = pyautogui.position()
+        return {"x": pos.x, "y": pos.y}
 
 def computer_use_loop(task: str, max_steps: int = 20):
     """Computer Use Agent Loop"""
     tools = [
         {
-            "type": "computer_20250124",
+            "type": "computer_20251124",   # 新版 beta
             "name": "computer",
             "display_width_px": 1920,
             "display_height_px": 1080,
         },
         {"type": "bash_20250124", "name": "bash"},
-        {"type": "text_editor_20250429", "name": "str_replace_based_edit_tool"},
+        {"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"},  # 新版
     ]
     
     # 初始截圖
@@ -134,7 +160,7 @@ def computer_use_loop(task: str, max_steps: int = 20):
             max_tokens=4096,
             tools=tools,
             messages=messages,
-            betas=["computer-use-2025-01-24"]
+            betas=["computer-use-2025-11-24"]   # 更新為新版 beta header
         )
         
         messages.append({"role": "assistant", "content": response.content})

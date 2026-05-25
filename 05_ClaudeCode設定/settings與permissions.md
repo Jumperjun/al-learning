@@ -53,6 +53,22 @@ Windows 上 `~/.claude` = `%USERPROFILE%\.claude`
 }
 ```
 
+### Git 與提交行為
+
+```json
+{
+  "includeCoAuthoredBy": true    // commit 自動加 "Co-Authored-By: Claude" 行
+}
+```
+
+### 隱私
+
+```json
+{
+  "disableTelemetry": false      // true = 關閉使用資料回傳（預設 false）
+}
+```
+
 ### 環境變數注入
 
 ```json

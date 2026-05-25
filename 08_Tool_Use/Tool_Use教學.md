@@ -186,7 +186,7 @@ while True:
 控制 Claude 是否必須使用工具：
 
 ```python
-# 自動決定（預設）
+# 自動決定（預設）：Claude 自行決定要不要用工具
 tool_choice = {"type": "auto"}
 
 # 強制使用至少一個工具
@@ -195,6 +195,9 @@ tool_choice = {"type": "any"}
 # 強制使用特定工具
 tool_choice = {"type": "tool", "name": "get_weather"}
 
+# 完全不用工具（即使定義了工具也不呼叫）
+tool_choice = {"type": "none"}
+
 response = client.messages.create(
     model="claude-sonnet-4-6",
     tools=tools,
@@ -202,6 +205,8 @@ response = client.messages.create(
     messages=[...]
 )
 ```
+
+> **`"none"` 的使用時機**：你想讓 Claude 看到工具定義、但這次請求先不執行（例如先讓 Claude 解釋計畫再行動）。
 
 ---
 

@@ -4,6 +4,17 @@ Claude 可以直接「看」圖片並回答問題——分析截圖、讀取圖�
 
 ---
 
+## 零、支援的多媒體類型
+
+| 類型 | 傳送方式 | `type` 值 |
+|------|---------|----------|
+| JPEG / PNG / GIF / WebP | base64 或 URL | `"image"` |
+| PDF 文件 | base64 或 file_id（Files API）| `"document"` |
+
+> PDF 不用 `"image"` type，改用 `"document"`，範例見下方。
+
+---
+
 ## 一、兩種傳圖方式
 
 ### 方式 1：Base64 編碼（本地圖片）
@@ -29,7 +40,7 @@ response = client.messages.create(
                     "type": "image",
                     "source": {
                         "type": "base64",
-                        "media_type": "image/png",   # 或 image/jpeg、image/webp
+                        "media_type": "image/png",   # 支援：image/jpeg、image/png、image/gif、image/webp
                         "data": image_data,
                     }
                 },
@@ -156,8 +167,43 @@ def resize_for_claude(image_path: str, max_size: int = 1568) -> bytes:
 
 ---
 
+---
+
+## 六、PDF 文件（document 類型）
+
+PDF 不是圖片，要用 `"document"` type：
+
+```python
+with open("report.pdf", "rb") as f:
+    pdf_data = base64.standard_b64encode(f.read()).decode("utf-8")
+
+response = client.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=1024,
+    messages=[{
+        "role": "user",
+        "content": [
+            {
+                "type": "document",
+                "source": {
+                    "type": "base64",
+                    "media_type": "application/pdf",
+                    "data": pdf_data
+                }
+            },
+            {"type": "text", "text": "這份報告的重點是什麼？"}
+        ]
+    }]
+)
+```
+
+> 多次查詢同一份 PDF 建議改用 **Files API**（上傳一次拿 file_id，節省傳輸費用）。
+
+---
+
 ## 動手練習
 
 1. 對任意截圖問 Claude「這張圖在說什麼？」
 2. 用 OCR 功能提取圖片中的文字
 3. 同時傳兩張圖，讓 Claude 比較差異
+4. 試著傳一份 PDF，問 Claude 其中的重點

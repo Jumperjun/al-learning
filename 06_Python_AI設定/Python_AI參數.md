@@ -43,7 +43,7 @@ response = client.messages.create(
 - **第一次**：建立快取（`cache_creation_input_tokens`）
 - **之後**：直接讀快取，費用只要原本的 **10%**（`cache_read_input_tokens`）
 
-快取 TTL = 5 分鐘（`ephemeral` 類型）
+快取 TTL = **1 小時**（`ephemeral` 類型，2025 年更新）
 
 ### 用法
 

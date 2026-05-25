@@ -105,11 +105,16 @@ files = client.beta.files.list()
 for f in files.data:
     print(f"{f.id} | {f.filename} | {f.size} bytes")
 
-# 查詢特定檔案資訊
-file_info = client.beta.files.retrieve(file_id)
+# 查詢特定檔案的 metadata（注意：方法名稱已更新）
+file_info = client.beta.files.retrieve_metadata(file_id)   # 舊版是 retrieve()，已改名
 print(f"檔案名稱：{file_info.filename}")
 print(f"大小：{file_info.size} bytes")
 print(f"建立時間：{file_info.created_at}")
+
+# 下載檔案內容（新功能）
+file_content = client.beta.files.download(file_id)
+with open("downloaded.pdf", "wb") as f:
+    f.write(file_content)
 
 # 刪除檔案（釋放空間）
 client.beta.files.delete(file_id)

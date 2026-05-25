@@ -22,7 +22,7 @@ Claude Code ──stdin JSON──▶ Hook 腳本
 
 ---
 
-## 26 個 Hook 事件
+## 29 個 Hook 事件
 
 ### Session 層級
 

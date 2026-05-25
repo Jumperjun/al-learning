@@ -49,7 +49,7 @@ description: 用指定語言問候某人
 
 Claude 看到的 prompt：「請用 日文 問候我。」
 
-**就這樣。** `description` 必填，其餘全選填。
+**就這樣。** `description` 強烈建議填（沒填就不會出現在 `/help` 清單），其餘全選填。
 
 ---
 
@@ -57,11 +57,16 @@ Claude 看到的 prompt：「請用 日文 問候我。」
 
 ```yaml
 ---
-# ── 必填 ──────────────────────────────────────────────────
-description: 一句話說明這個 skill 做什麼    # /help 時顯示
+# ── 識別 ─────────────────────────────────────────────────
+name: my-skill                              # 指令名稱（不填則用資料夾名）
+description: 一句話說明這個 skill 做什麼    # 強烈建議填，/help 時顯示
+when_to_use: 當使用者說「...」時            # 給 Claude 看的觸發時機說明
 
 # ── 使用者輸入 ────────────────────────────────────────────
 argument-hint: <檔案路徑>                   # 提示使用者輸入什麼
+arguments:                                  # 具名參數定義（選填）
+  - name: file_path
+    description: 要分析的檔案路徑
 
 # ── 執行控制 ──────────────────────────────────────────────
 disable-model-invocation: false             # true = 不叫 Claude，純 shell
@@ -75,8 +80,14 @@ allowed-tools:                              # 限制可用工具
 model: claude-haiku-4-5-20251001            # 覆蓋這個 skill 的模型
 effort: low                                 # low / medium / high
 
+# ── 路徑限制（選填）──────────────────────────────────────
+paths:                                      # 只有這些路徑的檔案開啟時才出現
+  - "src/**/*.ts"
+  - "src/**/*.tsx"
+
 # ── 子代理人（進階）────────────────────────────────────────
 context: fork                               # fork = 在新對話裡執行
+agent: react-reviewer                       # 使用指定 subagent 執行
 
 # ── 其他 ──────────────────────────────────────────────────
 shell: powershell                           # bash（預設）或 powershell
@@ -105,17 +116,20 @@ $ARGUMENTS
 
 ---
 
-### 方式 2：`$1`, `$2`, `$3`（位置參數）
+### 方式 2：`$0`, `$1`, `$2`（位置參數，**0-based**）
 
 ```markdown
 ---
 description: 把檔案從某語言轉成另一語言
 ---
 
-把 $1 這個檔案從 $2 翻譯成 Python。
+把 $0 這個檔案從 $1 翻譯成 Python。
 ```
 
-`/translate app.js JavaScript` → `$1` = `app.js`，`$2` = `JavaScript`
+`/translate app.js JavaScript` → `$0` = `app.js`，`$1` = `JavaScript`
+
+> ⚠️ **注意**：Claude Code Skill 的位置參數是 **0-based**（從 `$0` 開始），
+> 跟 Bash 的 `$1` 慣例不同，這是容易踩到的地雷。
 
 ---
 

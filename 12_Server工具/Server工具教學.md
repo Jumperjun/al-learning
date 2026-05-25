@@ -9,15 +9,26 @@ Anthropic 提供三種「代管工具」——你不需要實作任何邏輯，
 
 讓 Claude 即時搜尋網路，取得最新資訊（解決訓練資料截止日期問題）。
 
+### 版本選擇
+
+| 版本 | type 字串 | 特色 |
+|------|----------|------|
+| 新版（推薦） | `web_search_20260209` | 支援動態過濾，需搭配 `code_execution` |
+| 舊版 | `web_search_20250305` | 無額外依賴，較簡單 |
+
 ```python
 import anthropic
 
 client = anthropic.Anthropic()
 
+# 新版（動態過濾，需同時宣告 code_execution）
 response = client.messages.create(
     model="claude-sonnet-4-6",
     max_tokens=1024,
-    tools=[{"type": "web_search_20250305", "name": "web_search"}],
+    tools=[
+        {"type": "web_search_20260209", "name": "web_search"},
+        {"type": "code_execution_20250522", "name": "code_execution"},  # 新版必需
+    ],
     messages=[{
         "role": "user",
         "content": "Claude Sonnet 4.6 的最新功能有哪些？"
@@ -28,12 +39,22 @@ response = client.messages.create(
 print(response.content[-1].text)
 ```
 
+```python
+# 舊版（單獨使用，較簡單）
+response = client.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=1024,
+    tools=[{"type": "web_search_20250305", "name": "web_search"}],
+    messages=[{"role": "user", "content": "Claude Sonnet 4.6 的最新功能有哪些？"}]
+)
+```
+
 **費用**：除了 token 費用，每次搜尋另計（約 $10/1000 次搜尋）
 
 **進階設定**：
 ```python
 tools=[{
-    "type": "web_search_20250305",
+    "type": "web_search_20250305",   # 新版也支援相同設定
     "name": "web_search",
     "max_uses": 3,           # 限制最多搜尋 3 次
     "allowed_domains": ["github.com", "docs.anthropic.com"],  # 只搜特定域名
