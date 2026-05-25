@@ -81,6 +81,17 @@ al-learning/
 │   ├── Agent_Loop教學.md         ← ReAct 模式、狀態管理、安全限制
 │   └── demo_research_agent.py    ← 研究助理：自主搜尋 + 儲存 + 報告
 │
+├── 15_Memory系統/                ← 跨 session 記憶機制
+│   ├── Memory系統教學.md         ← CLAUDE.md、rules/、Auto Memory、CLAUDE.local.md
+│   └── README.md
+│
+├── 16_Subagents/                 ← 子代理人（獨立 context 的專門 AI）
+│   ├── Subagents教學.md          ← 內建 agent、自訂 agent、費用控制
+│   ├── README.md
+│   └── 範例/
+│       ├── react-reviewer.md     ← React/TypeScript code reviewer（haiku）
+│       └── java-reviewer.md      ← Java Spring Boot reviewer（sonnet）
+│
 ├── .claude/
 │   ├── settings.local.json      ← 本專案的設定（model、permissions、hooks、MCP）
 │   ├── hooks/                   ← Hook 腳本（Python，JSON stdin/stdout）
@@ -104,7 +115,6 @@ al-learning/
 └── SECURITY.md                  ← 已修復漏洞記錄和資安守則
 ```
 
-> `05_設定與Harness/` 舊資料夾仍存在，內容已移至 05_ClaudeCode設定/ 和 06_Python_AI設定/。
 
 ## 環境變數
 
@@ -190,26 +200,38 @@ Hook 腳本放在 `.claude/hooks/`，透過 JSON stdin/stdout 與 Claude Code �
 ## 學習路徑（給使用者）
 
 ```
+── 第一階段：MCP 基礎 ──
 1.  讀 01_MCP基礎/如何寫一個MCP.md
 2.  執行 python 01_MCP基礎/hello_mcp/test_client.py
 3.  讀 01_MCP基礎/concepts.md
 4.  填 .env，執行 python 02_Jira_MCP/test_connection.py
 5.  在根目錄執行 claude，說「列出我的 Jira 專案」
-6.  讀 05_ClaudeCode設定/settings與permissions.md   ← 工具設定
-7.  讀 05_ClaudeCode設定/Hooks教學.md                ← Hooks
-8.  執行 python 06_Python_AI設定/demo_ai_settings.py ← API 參數示範
-9.  讀 04_資安應用/concepts.md，執行 prompt_guard.py --demo
-10. 讀 07_Skill教學/教學：從零學會寫SKILL.md
-11. 試用 /summarize-file、/review-changes、/run-tests、/security-audit
-12. 完成 07_Skill教學/練習題目.md 的 3 個練習
-13. 讀 08_Tool_Use/Tool_Use教學.md，執行 demo_tool_use.py
-14. 讀 09_Vision/Vision教學.md，執行 demo_vision.py
-15. 讀 10_Batch_API/Batch_API教學.md，執行 demo_batch.py
-16. 讀 11_Files_API/Files_API教學.md，執行 demo_files.py
-17. 讀 12_Server工具/Server工具教學.md，執行 demo_server_tools.py
-18. 讀 13_Computer_Use/Computer_Use教學.md，執行 demo_computer_use.py --demo simulate
-19. 讀 14_Agent_Loop/Agent_Loop教學.md，執行 demo_research_agent.py --topic "Python asyncio"
-20. 用 /new-mcp-tool 新增自己的工具
+
+── 第二階段：Claude Code 工具設定 ──
+6.  讀 15_Memory系統/Memory系統教學.md   ← 先建好 CLAUDE.md 和 .claude/rules/，後面全受益
+7.  讀 05_ClaudeCode設定/settings與permissions.md
+8.  讀 05_ClaudeCode設定/Hooks教學.md
+9.  執行 python 06_Python_AI設定/demo_ai_settings.py
+
+── 第三階段：資安 + Skill ──
+10. 讀 04_資安應用/concepts.md，執行 prompt_guard.py --demo
+11. 讀 07_Skill教學/教學：從零學會寫SKILL.md
+12. 試用 /summarize-file、/review-changes、/run-tests、/security-audit
+13. 完成 07_Skill教學/練習題目.md 的 3 個練習
+
+── 第四階段：Claude API 進階功能 ──
+14. 讀 08_Tool_Use/Tool_Use教學.md，執行 demo_tool_use.py
+15. 讀 09_Vision/Vision教學.md，執行 demo_vision.py
+16. 讀 10_Batch_API/Batch_API教學.md，執行 demo_batch.py
+17. 讀 11_Files_API/Files_API教學.md，執行 demo_files.py
+18. 讀 12_Server工具/Server工具教學.md，執行 demo_server_tools.py
+
+── 第五階段：自主代理人 ──
+19. 讀 13_Computer_Use/Computer_Use教學.md，執行 demo_computer_use.py --demo simulate
+20. 讀 14_Agent_Loop/Agent_Loop教學.md，執行 demo_research_agent.py --topic "Python asyncio"
+21. 讀 16_Subagents/Subagents教學.md，用 /agents 建立 react-reviewer 或 java-reviewer
+22. 把 16_Subagents/範例/ 的 .md 複製進自己專案的 .claude/agents/ 直接使用
+23. 用 /new-mcp-tool 新增自己的工具
 ```
 
 ## 注意事項
